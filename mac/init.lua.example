@@ -1,0 +1,8 @@
+-- ~/.hammerspoon/init.lua に追記する例
+-- （このリポジトリを ~/claude-voice-hotkey にクローンした場合）
+package.path = os.getenv("HOME") .. "/claude-voice-hotkey/mac/?.lua;" .. package.path
+
+local claudeVoice = require("claude-voice")
+claudeVoice.config.terminalApp = "Terminal"   -- iTerm2 なら "iTerm2"
+-- claudeVoice.config.hotkey = { mods = {"ctrl", "alt"}, key = "space" }  -- F10 以外にしたい場合
+claudeVoice.start()

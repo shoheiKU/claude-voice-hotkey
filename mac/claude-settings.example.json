@@ -1,0 +1,7 @@
+{
+  "language": "japanese",
+  "voice": {
+    "enabled": true,
+    "mode": "tap"
+  }
+}
