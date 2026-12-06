@@ -2,6 +2,7 @@
   "language": "japanese",
   "voice": {
     "enabled": true,
-    "mode": "tap"
+    "mode": "hold",
+    "autoSubmit": true
   }
 }

@@ -1,16 +1,17 @@
 # claude-voice-hotkey
 
-ホットキー1つで Claude に音声入力して送信するための小さなスクリプト集です。
+ホットキー1つで Claude に音声入力して送信するための設定とスクリプト集です。
 
-| 操作 | 動作 |
-|---|---|
-| **F10 を押しっぱなし** | 押している間だけ録音 → 離すと文字起こしして送信 |
-| **F10 を短く1回押す** | 録音を開始 → **Enter**（または F10）で停止して送信 |
-| **Esc** | 録音を取り消す |
+| 環境 | 操作 | 動作 |
+|---|---|---|
+| macOS | **Space を押しっぱなし** | 押している間だけ録音 → 離すと文字起こしして送信 |
+| Windows | **F10 を押しっぱなし** | 押している間だけ録音 → 離すと文字起こしして送信 |
+| Windows | **F10 を短く1回押す** | 録音を開始 → **Enter**（または F10）で停止して送信 |
+| 共通 | **Esc** | 録音を取り消す |
 
 | 環境 | 送り先 | 使うもの |
 |---|---|---|
-| macOS | Claude Code（ターミナル）の音声入力 | [Hammerspoon](https://www.hammerspoon.org/) |
+| macOS | Claude Code（ターミナル）の音声入力 | Claude Code の設定だけ（追加アプリなし） |
 | Windows | Claude デスクトップアプリの音声入力 | [AutoHotkey v2](https://www.autohotkey.com/) |
 
 どちらも文字起こしは Claude 自体の音声入力を使います。音声は Anthropic のサーバーに送られて文字になります。
@@ -19,50 +20,33 @@
 
 ## macOS（Claude Code）
 
-Claude Code に内蔵されている音声入力（`/voice`）を、どのアプリからでも F10 で呼び出せるようにします。
+Claude Code に内蔵されている音声入力を「押しっぱなしで話して、離すと送信」の形で使うための設定です。追加のアプリは不要で、Claude Code を開いたターミナルの中で使います。
 
 ### 必要なもの
-- Claude Code（tap モードを使うため v2.1.116 以降）
+- Claude Code
 - Claude.ai アカウントでのログイン（API キーやほかの提供元経由のログインでは音声入力を使えません）
-- Hammerspoon
 
 ### セットアップ
-1. **リポジトリをクローンする**
-   ```sh
-   git clone https://github.com/shoheiKU/claude-voice-hotkey.git ~/claude-voice-hotkey
-   ```
-2. **Claude Code の音声入力を tap モードで有効にする**
-   `~/.claude/settings.json` に [`mac/claude-settings.example.json`](mac/claude-settings.example.json) の内容を追記します。Claude Code の中で `/voice tap` を実行し、`/config` で言語を日本語にしても同じです。
+1. **設定を追記する**
+   `~/.claude/settings.json` に [`mac/claude-settings.example.json`](mac/claude-settings.example.json) の内容を追記します（すでにある設定と合わせて1つの JSON にしてください）。
+   - `"mode": "hold"`：押している間だけ録音する
+   - `"autoSubmit": true`：キーを離したら自動で送信する
+   - `"language": "japanese"`：日本語で聞き取る（未設定だと英語になります）
+2. **Claude Code を起動して試す**
    初回は macOS のマイク許可の確認が出るので、ターミナルに許可してください。
-3. **Hammerspoon を入れて設定を読み込む**
-   ```sh
-   brew install --cask hammerspoon
-   ```
-   `~/.hammerspoon/init.lua` に [`mac/init.lua.example`](mac/init.lua.example) の内容を追記し、Hammerspoon のメニューから「Reload Config」を選びます。
-   初回は「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で Hammerspoon を許可する必要があります。
-4. **F10 をファンクションキーとして使えるようにする**
-   Mac の F10 は、初期設定では音量のミュートキーです。次のどちらかにしてください。
-   - 「システム設定 → キーボード → キーボードショートカット → ファンクションキー」で「F1、F2 などのキーを標準のファンクションキーとして使用」をオンにする
-   - `init.lua` で別のキーに変える（例: `{ mods = {"ctrl", "alt"}, key = "space" }`）
 
 ### 使い方
-Claude Code を起動したターミナルを開いておき、入力欄が空の状態で F10 を使います。ほかのアプリを使っていても、F10 を押せばターミナルが前面に出ます。
+入力欄が空の状態で **Space を押しっぱなし** にして話し、離すと文字起こしされて送信されます。Esc で録音を取り消せます。
 
-### 仕組み
-F10 が押されると、Hammerspoon がターミナルを前面に出して Claude Code の音声入力キー（初期設定は Space）を1回押し、録音を始めます。もう一度音声入力キーを押すと、Claude Code が録音を止めて文字起こしし、そのまま送信します。押しっぱなしかどうかは、F10 を押していた時間（初期設定は0.4秒）で判断しています。
-
-### 設定項目（`claude-voice.lua` の `M.config`）
-| 項目 | 初期値 | 内容 |
-|---|---|---|
-| `hotkey` | `f10` | 呼び出しキー |
-| `terminalApp` | `Terminal` | Claude Code を動かしているターミナル（`iTerm2`、`Ghostty` など） |
-| `voiceKey` | `space` | Claude Code の `voice:pushToTalk` に割り当てたキー |
-| `holdSeconds` | `0.4` | これ以上押していたら「押しっぱなし」とみなす秒数 |
+### キーを変える（任意）
+Space は押してから録音が始まるまでに少し待ち時間があります（キーリピートで「押しっぱなし」を判定するため）。修飾キー付きの組み合わせにすると、押した瞬間から録音が始まります。
+[`mac/keybindings.example.json`](mac/keybindings.example.json) を `~/.claude/keybindings.json` として置くと、`Option+K` で録音できます。
+- macOS のターミナルで `meta`（Option）を使うには、ターミナルの設定で「Option キーをメタキーとして使用」をオンにしてください（iTerm2 では Profiles → Keys で Option を「Esc+」に設定）。
 
 ### 注意
-- 送り先は、指定したターミナルの前面のウィンドウ（タブ）です。Claude Code を開いたタブを前に出しておいてください。
-- Claude Code では、入力欄に文字があると Space は普通のスペースとして入力されます。入力欄を空にしてから使ってください。
-- 文字起こしが日本語で3語未満のときは、自動では送信されません（誤操作で送らないための Claude Code の仕様です）。
+- 入力欄に文字があると、Space は普通のスペースとして入力されます。入力欄を空にしてから使ってください。
+- 文字起こしが3語未満のときは自動では送信されず、入力欄に入るだけです（日本語は単語ごとに数えます）。
+- OS の設定でキーリピートをオフにしていると、Space の押しっぱなしを判定できません。
 
 ---
 
